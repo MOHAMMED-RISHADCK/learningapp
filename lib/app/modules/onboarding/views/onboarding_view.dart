@@ -51,72 +51,60 @@ class _OnboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
-    final double imageAreaHeight =
-        size.height * 0.58; // slightly less aggressive than 0.62
     final double whiteSheetHeight =
-        size.height * 0.45; // increased a bit to match overlap
+        size.height * 0.51; // Higher curve like screenshot
 
     return Stack(
       alignment: Alignment.center,
       children: [
-        // Teal background
-        Container(
-          width: double.infinity,
-          height: double.infinity,
-          color: const Color(0xFF05A9B5),
-        ),
-
-        // Top image (woman)
+        // 🔹 Background + Image (Teal background embedded)
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          height: imageAreaHeight,
-          child: Padding(
-            padding: const EdgeInsets.only(
-              top: 60,
-              bottom: 20,
-            ), // more top space like screenshot
+          child: Container(
+            height: size.height * 0.6,
+            width: double.infinity,
+            color: const Color(0xFF0AA6A6),
             child: Image.asset(
               data['image']!,
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomCenter,
+              fit: data['fit'] == 'contain' ? BoxFit.contain : BoxFit.cover,
+              alignment: data['alignment'] == 'Center'
+                  ? Alignment.bottomCenter
+                  : Alignment.center,
             ),
           ),
         ),
 
-        // White curved bottom sheet
+        // 🔹 White Curved Part using ClipPath
         Positioned(
           bottom: 0,
           left: 0,
           right: 0,
-          height: whiteSheetHeight,
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(60)),
-            ),
+          child: ClipPath(
+            clipper: BottomCurveClipper(),
+            child: Container(height: whiteSheetHeight, color: Colors.white),
           ),
         ),
 
-        // Circular logo overlapping sheet
+        // 🔹 Center Logo Circle using CircleAvatar
         Positioned(
-          bottom: whiteSheetHeight - 35,
-          child: Container(
-            width: 74,
-            height: 74,
-            decoration: const BoxDecoration(
-              color: Color(0xFF05A9B5),
-              shape: BoxShape.circle,
-            ),
-            child: const Center(
-              child: Text(
-                '✿', // or Icons.star, Icons.favorite, or your custom icon/asset
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
-                ),
+          bottom:
+              whiteSheetHeight - 80, // Adjusted back to sit near the curve peak
+          left: 0,
+          right: 0,
+          child: Center(
+            child: CircleAvatar(
+              radius: 37,
+              backgroundColor: const Color(0xFF0AA6A6),
+              child: Image.asset(
+                'assets/images/ologo.png',
+                height: 40,
+                color: Colors.white,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(Icons.error, color: Colors.white);
+                },
               ),
             ),
           ),
@@ -170,7 +158,7 @@ class _OnboardPage extends StatelessWidget {
                   height: isActive ? 12 : 8,
                   decoration: BoxDecoration(
                     color: isActive
-                        ? const Color(0xFF05A9B5)
+                        ? const Color(0xFF0AA6A6)
                         : Colors.grey.shade300,
                     shape: BoxShape.circle,
                   ),
@@ -192,7 +180,7 @@ class _OnboardPage extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF05A9B5),
+                    backgroundColor: const Color(0xFF0AA6A6),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
@@ -215,7 +203,7 @@ class _OnboardPage extends StatelessWidget {
                 child: const Text(
                   "Skip",
                   style: TextStyle(
-                    color: Color(0xFF05A9B5),
+                    color: Color(0xFF0AA6A6),
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                   ),
@@ -227,4 +215,25 @@ class _OnboardPage extends StatelessWidget {
       ],
     );
   }
+}
+
+class BottomCurveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    var path = Path();
+    path.moveTo(0, 100); // Start slightly down
+    path.quadraticBezierTo(
+      size.width / 2,
+      0, // Peak in center
+      size.width,
+      100, // End slightly down
+    );
+    path.lineTo(size.width, size.height);
+    path.lineTo(0, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }

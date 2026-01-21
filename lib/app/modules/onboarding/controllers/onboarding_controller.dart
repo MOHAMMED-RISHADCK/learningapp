@@ -11,12 +11,16 @@ class OnboardingController extends GetxController {
       'image': 'assets/images/onboarding1.png',
       'title': 'Smarter Learning\nStarts Here',
       'description': 'Personalized lessons that adapt to\nyour pace and goals.',
+      'fit': 'cover',
+      'alignment': 'Center',
     },
     {
       'image': 'assets/images/onboarding2.png',
       'title': 'Learn. Practice.\nSucceed.',
       'description':
           'Structured content, mock tests, and\nprogress tracking in one place.',
+      'fit': 'cover',
+      'alignment': 'center',
     },
   ];
 
